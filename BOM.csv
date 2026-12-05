@@ -1,32 +1,31 @@
 Category,Item,Qty,Spec,Notes
-Electronics,MKS SBase V1.3,1,32-bit LPC1768 controller board,Runs Smoothieware; on-board stepper drivers
-Electronics,24V PSU,1,24 V 150-200 W,Feeds the board, the bed and the hotend
-Electronics,DC-DC step-down LM2596,1,24 V in / 12 V out,Only needed if you use 12 V fans
-Electronics,Endstop switch,1,Mechanical (NO or NC),On the X- connector
-Electronics,Part cooling blower,1,4010 / 5015,Match the duct you print
-Electronics,Hotend heatsink fan,1,3010,24 V preferred; use the buck converter for 12 V
-Electronics,Wires + connectors,1 set,18-22 AWG + JST/Dupont,Motors, thermistors, fans
-Motion,NEMA 17 stepper motor,4,1.8 deg 200 steps/rev,X / Y / Z / extruder
-Motion,MGN9H linear rail,3,Length per axis - see CAD,X / Y / Z
-Motion,T8 lead screw,1,8 mm lead,Length per CAD
-Motion,T8 nut,1,For the T8 lead screw,
-Motion,Coupler 5x8,1,5 mm motor shaft to 8 mm screw,Use a rigid or PU-core coupler on a cantilever Z
-Motion,GT2 belt 6 mm,2,~2 m total,X and Y
-Motion,GT2 pulley 16T,2,5 mm bore,X and Y drive (sets steps/mm = 200 @ 1/32)
-Motion,GT2 idler / tensioner,2,20T,With the printed tensioner
-Motion,Direct drive extruder,1,e.g. BMG-style,Match the toolhead CAD
-Hotend,Hotend,1,Ender-3 type,0.4 mm nozzle
-Hotend,Heater cartridge,1,24 V 40 W,
-Hotend,100k NTC thermistor,1,EPCOS100K,Built into most Ender-3 style hotends
-Bed,Heated bed 180x180 mm,1,24 V ~140 W,
-Bed,100k NTC thermistor,1,EPCOS100K,Dedicated bed thermistor on TH1
-Bed,Magnetic sheet / build surface,1,180x180 mm,
-Bed,Spring + screw leveling kit,1,M3,
-Structure,2020 aluminium extrusion,2,Lengths per CAD,Frame and X beam
-Structure,2040 aluminium extrusion,1,Length per CAD,Z column
-Structure,Corner brackets,4,2020 series,
-Structure,Feet,4,Printed,See CAD/STL
-Structure,T-nuts M3 + M5,1 set,20 series,For the extrusion
-Structure,Screws M3 / M4 / M5,1 set,Per CAD,Plus washers
-Structure,Heat-set inserts M3,1 set,M3x5x4,For the printed parts
-Printed parts,Printed part set,1,See CAD/STL,PETG or ABS recommended
+Structure,2040 V-Slot extrusion (Z axis),1,300 mm (30 cm),Vertical Z column
+Structure,2040 V-Slot extrusion (Y axis),1,250 mm (25 cm),Horizontal Y base
+Structure,2020 V-Slot extrusion (X axis),1,300 mm (30 cm),X cantilever arm
+Structure,2020 V-Slot extrusion (Z-Y coupler),1,150 mm,Couples Z 2040 column to Y 2040 base
+Structure,Internal V-Slot L-corner brackets,4,2020 hidden 90 deg,2 between Z and 150 mm beam (1 per side) + 2 between 150 mm beam and Y (1 per side)
+Structure,M3 screws,50,M3,Rails, printed mounts, motors, brackets
+Structure,M4 screws,10,M4,Brackets, extrusions, bed/frame mounts
+Structure,M5 screws,2,M5,Frame structural fasteners
+Structure,M4 shoulder screws (precision),2,M4 15x5 mm (15 mm straight shaft),Idler / pulley axles
+Structure,M3 V-Slot T-nuts,30,20-series M3,Fastens rails and printed parts to extrusions
+Structure,M4 V-Slot T-nuts,10,20-series M4,Fastens structural brackets to extrusions
+Structure,Feet,4,Printed,feet 20x40.STL / pé perfil 20x40.STL
+Motion,NEMA 17 stepper motor,4,1.8 deg (200 steps/rev),X / Y / Z / extruder
+Motion,MGN9H linear rail,3,250-300 mm (see CAD),X / Y / Z axes
+Motion,GT2 pulleys (NEMA 17),5,GT2 5 mm bore,Drive and idler pulleys
+Motion,GT2 belt 6 mm,2,~2 m total,X and Y axes
+Motion,T8 trapezoidal lead screw,1,8 mm lead (Tr8x8),Z axis drive
+Motion,T8 brass nut,1,For T8 8 mm lead screw,Mounts onto t8 nut support.STL / z mount v3.STL
+Motion,Aluminium shaft coupler 5x8,1,5 mm to 8 mm,Connects Z NEMA 17 shaft to T8 lead screw
+Extruder,Ender-3 aluminium extruder (red),1,MK8 Bowden aluminium kit,Mounted with support extruder.STL
+Extruder,PTFE Bowden tube,1,4 mm OD / 2 mm ID (1.75 mm filament),Connects extruder to hotend
+Hotend,Ender-3 type hotend,1,24 V 40 W heater + 0.4 mm nozzle,100k NTC EPCOS thermistor
+Bed,Heated bed 180x180 mm,1,24 V ~140 W + 100k NTC thermistor,With leveling springs/screws and build surface
+Electronics,MKS SBase V1.3,1,32-bit LPC1768 controller board,Runs Smoothieware; on-board DRV8825 @ 1/32
+Electronics,24V PSU,1,24 V 150-200 W (min. 10 A),Feeds board, heated bed, and hotend
+Electronics,DC-DC step-down LM2596,1,24 V in / 12 V out,Required if using 12 V fans on 24 V PSU
+Electronics,Endstop switches,3,Mechanical limit switches,X- / Y- / Z- using endstop bracket_v2.STL
+Electronics,Fans (heatsink + part cooling + board),3,24 V preferred (or 12 V via buck),4010/3010 heatsink + 4010/5015 blower + driver fan
+Electronics,microSD card + wires,1 set,<= 32 GB (MBR FAT32) + 18-22 AWG,Config + motors, heaters, thermistors, endstops
+Printed parts,Complete STL set,1,See CAD/STL (PETG or ABS),4 perimeters, 40% infill recommended

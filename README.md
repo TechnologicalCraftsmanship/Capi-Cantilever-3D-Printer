@@ -1,167 +1,112 @@
 # Capi — Cantilever 3D Printer
 
-A small **cantilever** FDM 3D printer designed to be reproducible by someone
-building their first machine. It uses 2020/2040 aluminium extrusion, **MGN9H
-linear rails on the X, Y and Z axes**, four NEMA 17 motors, a T8 lead screw for
-Z and a **180 × 180 mm** build area — all driven by a single **MKS SBase V1.3**
-running **Smoothieware**, so the entire machine is configured with one text file
-on a microSD card.
+Open-source cantilever FDM 3D printer built with 2020/2040 aluminium extrusions, MGN9H linear rails on X, Y and Z, a T8 trapezoidal lead screw on Z, and a 180 × 180 mm 24 V heated bed. Controlled by an MKS SBase V1.3 running Smoothieware (`config.txt` on microSD — no compiling required).
 
-No compiled firmware. No host computer. No custom PCBs.
+![Capi Cantilever 3D Printer](images/capi-printer.jpg)
 
-![Capi cantilever 3D printer](images/printer-render.png)
+## Build order
 
----
-
-## Why this design
-
-- **One upright.** A cantilever carries the X gantry on a single column, so
-  there are fewer parts, fewer alignments and less to get square than on a
-  gantry printer.
-- **Linear rails everywhere.** MGN9H rails bolt straight to the extrusion and
-  hold preload out of the box — no wheel tensioning, no flat spots.
-- **One board.** The MKS SBase V1.3 has the drivers on-board and reads its whole
-  configuration from `config.txt` on an SD card. Changing a setting is editing a
-  text file and pressing reset.
-- **Printable parts only.** Everything custom is a part you print; see
-  [`CAD/STL`](CAD/STL).
+1. Source parts from [`BOM.csv`](BOM.csv) (verify exact positions in [`CAD/SolidWorks`](CAD/SolidWorks)).
+2. Print the STL parts in [`CAD/STL`](CAD/STL).
+3. Assemble the frame and X/Y/Z axes: [`docs/assembly.md`](docs/assembly.md).
+4. Wire the MKS SBase V1.3: [`docs/wiring.md`](docs/wiring.md).
+5. Prepare the microSD card and load `config.txt`: [`firmware/README.md`](firmware/README.md).
+6. Calibrate axes, PID, bed level, and slicer profile: [`docs/calibration.md`](docs/calibration.md).
 
 ## Specifications
 
-| | |
+| Parameter | Value |
 |---|---|
 | Kinematics | Cartesian, cantilever |
-| Build volume | 180 × 180 mm |
-| Bed | Heated, 180 × 180 mm, 24 V |
-| Motion | MGN9H linear rails — X, Y, Z |
-| Z drive | T8 lead screw, 8 mm lead |
-| Motors | 4 × NEMA 17 |
-| Structure | 2020 / 2040 aluminium extrusion |
-| Control board | MKS SBase V1.3 (LPC1768) |
-| Firmware | Smoothieware — `config.txt` on microSD |
-| Hotend | Ender-3 type, 100 k NTC thermistor, 0.4 mm nozzle |
-| Supply | 24 V |
-| Host | Any PC, USB serial @ 115200 baud |
+| Build volume | 180 × 180 × 180 mm |
+| Heated bed | 180 × 180 mm, 24 V (~140 W), glass or magnetic PEI |
+| Linear rails | 3 × MGN9H — X, Y, Z |
+| Z drive | T8 trapezoidal lead screw (8 mm lead) + 5 × 8 mm aluminium coupler |
+| Motors | 4 × NEMA 17 (X, Y, Z, Extruder) |
+| Extrusions | 2040 Z (300 mm), 2040 Y (250 mm), 2020 X (300 mm), 2020 Z-Y coupler (150 mm) |
+| Extruder & Hotend | Red aluminium Ender-3 MK8 Bowden extruder + Ender-3 hotend (0.4 mm nozzle, 1.75 mm PLA) |
+| Control board | MKS SBase V1.3 (LPC1768, on-board DRV8825 @ 1/32) |
+| Firmware | Smoothieware (`config.txt` on microSD) |
+| Power supply | 24 V (150–200 W) |
+| Host | Pronterface / OctoPrint over USB serial (115200 baud) |
 
 ## Repository layout
 
-```
+```text
 CAD/
-  STL/           printable parts, ready to slice
-  SolidWorks/    parametric sources (.SLDPRT / .SLDASM)
-firmware/
-  config.txt     Smoothieware configuration for the MKS SBase V1.3
-  README.md      how to prepare the card, flash and boot
+  STL/           Printable parts
+  SolidWorks/    Parametric sources (.SLDPRT / .SLDASM)
 docs/
-  wiring.md      board pinout and how everything connects
-  calibration.md steps/mm, current, PID, offsets, slicer settings
+  assembly.md    Frame and X/Y/Z axis assembly guide
+  wiring.md      MKS SBase V1.3 pinout and power/fan wiring
+  calibration.md Endstops, steps/mm, PID, bed leveling, slicer G-code
+firmware/
+  config.txt     Smoothieware config (180x180, T8 Z, X/Y/Z endstops)
+  README.md      SD card formatting, flashing, and serial verification
 images/
+  capi-printer.jpg
   printer-render.png
-BOM.csv          bill of materials
+  mks-sbase-v1.3-pinout.jpg
+BOM.csv          Complete bill of materials with fastener counts
 ```
 
-## Bill of materials
+## Printed parts
 
-See [`BOM.csv`](BOM.csv). Grouped:
+All STL files are in [`CAD/STL`](CAD/STL). Recommended print settings: PETG or ABS, 0.2 mm layer height, 4 perimeters, 40 % infill. Reference assembly: [`CAD/SolidWorks/impressora 3d montagem solid.SLDASM`](CAD/SolidWorks/impressora%203d%20montagem%20solid.SLDASM).
 
-| Group | What |
-|---|---|
-| Electronics | MKS SBase V1.3, 24 V PSU, LM2596 buck converter, endstop, fans |
-| Motion | 4 × NEMA 17, 3 × MGN9H rail, T8 lead screw + 5×8 coupler, GT2 belts/pulleys |
-| Hotend | Ender-3 type hotend, 24 V heater cartridge, 100 k NTC thermistor |
-| Bed | 180 × 180 mm 24 V heated bed, thermistor, magnetic surface, leveling kit |
-| Structure | 2020 / 2040 extrusion, corner brackets, T-nuts, screws, heat-set inserts |
-| Printed | The parts in [`CAD/STL`](CAD/STL) |
-
-> Quantities and extrusion / rail **lengths are not fixed here** — read them off
-> the CAD model, which is the single source of truth for this machine.
-
-## Print the parts
-
-All printable parts are in [`CAD/STL`](CAD/STL):
-
-| Part | File |
-|---|---|
-| Z carriage / mount | `z mount.STL`, `z mount v3.STL` |
-| X carriage | `x axis carrier.STL` |
-| Extruder mount | `suport extruder.STL`, `support extruder.STL` |
-| Hotend mount | `support hotend v2.STL` |
-| Hotend fan enclosure | `hotend fan enclousure.STL` |
-| Fan duct | `single fan airduct.STL` |
-| Endstop bracket | `endstop bracket.STL`, `endstop bracket_v2.STL` |
-| Feet | `feet 20x40.STL`, `pé perfil 20x40.STL` |
-
-Suggested settings: **PETG or ABS**, 0.2 mm layers, **4 perimeters**, 40 %
-infill. Parts that clamp onto extrusion or carry a rail want the extra walls.
-The matching parametric sources are in [`CAD/SolidWorks`](CAD/SolidWorks) —
-`impressora 3d montagem solid.SLDASM` is the full assembly, and it is the
-reference for how everything fits together.
-
-## Suggested build order
-
-1. **Base frame** — 2020 extrusion + corner brackets + printed feet.
-2. **Z column** — 2040 column, MGN9H rail and T8 lead screw with the coupler.
-3. **Z carriage** — printed Z mount onto the rail and the lead screw nut.
-4. **X gantry** — 2020 beam and MGN9H rail onto the Z carriage (the cantilever).
-5. **Toolhead** — X carriage, hotend mount, fan duct, extruder, hotend.
-6. **Y axis and bed** — rail, bed plate, springs, heated bed and surface.
-7. **Electronics** — board, PSUs and the buck converter on the frame, then
-   wire it following [`docs/wiring.md`](docs/wiring.md).
-
-Square the frame as you go and re-check it before wiring.
-
-## Electronics and wiring
-
-Full pinout and connection notes: [`docs/wiring.md`](docs/wiring.md). Summary:
-
-| Load | MKS SBase V1.3 terminal | Pin |
+| Subsystem | STL File(s) | Purpose |
 |---|---|---|
-| Heated bed | `H-BED` | 2.5 |
-| Bed thermistor | `TH1` | 0.23 |
-| Hotend heater | `Heater1` | 2.7 |
-| Hotend thermistor | `TH2` | 0.24 |
-| Part cooling fan | `FAN` | 2.4 |
-| X endstop | `X-` | 1.24 |
-| X / Y / Z / E0 steppers | `X` / `Y` / `Z` / `E0` | drivers on-board |
+| Frame | `20x20 L support.stl`, `20x20 90° L support.stl` | Reinforces 90° joint between Z 2040 column and 150 mm 2020 coupling beam |
+| Frame | `feet 20x40.STL`, `pé perfil 20x40.STL` | Base feet for 2040 Y extrusion |
+| Y axis | `support nema 17 y axis.STL` | Y stepper motor mount |
+| Y axis | `pulley support y axis.STL` | Y belt idler mount (uses M4 15×5 shoulder screw) |
+| Y axis / Bed | `support hotbed.STL`, `hotbed mount.STL` | Y carriage interface and heated bed mounting plate |
+| Z axis | `support z nema 17.STL` | Z stepper motor mount at column base |
+| Z axis | `support t8.STL` | Upper bearing/support for T8 lead screw |
+| Z axis | `t8 nut support.STL`, `z mount v3.STL` | T8 nut mount and Z carriage / X arm bracket |
+| X axis | `2gt x pulley.STL` | X belt idler mount (uses M4 15×5 shoulder screw) |
+| X axis | `x axis carrier.STL` | X carriage plate on MGN9H block |
+| Toolhead | `support hotend.STL`, `support hotend v2.STL` | Hotend mount and airduct/bracket |
+| Toolhead | `hotend fan enclousure.STL` | Hotend heatsink fan shroud |
+| Extruder | `support extruder.STL` | Bracket for red aluminium Ender-3 extruder |
+| Endstops | `endstop bracket_v2.STL`, `endstop bracket.STL` | Mechanical limit switch mounts (X-, Y-, Z-) |
 
-Everything runs on 24 V. If you use 12 V fans, feed them from an LM2596
-step-down set to 12 V — never from a 24 V PWM output at 50 %, which still
-applies 24 V pulses and kills the fan.
+## Wiring summary
 
-## Firmware
+Full pinout and safety checks: [`docs/wiring.md`](docs/wiring.md).
 
-[`firmware/config.txt`](firmware/config.txt) is the complete Smoothieware
-configuration: it assumes a **1/32 microstepping jumper**, **16T GT2 pulleys**
-(X/Y = 200 steps/mm) and a **T8 lead screw with an 8 mm lead** (Z = 800
-steps/mm). The full procedure — MBR/FAT32 card preparation, flashing
-`firmware.bin` on a blank board, and the `M105` sanity check — is in
-[`firmware/README.md`](firmware/README.md).
+| Component | Terminal | Pin |
+|---|---|---|
+| Heated bed (24 V) | `H-BED` | `2.5` |
+| Bed thermistor (100k NTC) | `TH1` | `0.23` |
+| Hotend heater (24 V) | `Heater1` | `2.7` |
+| Hotend thermistor (100k NTC) | `TH2` | `0.24` |
+| Part cooling fan (PWM) | `FAN` | `2.4` |
+| Endstops (X / Y / Z min) | `X-` / `Y-` / `Z-` | `1.24` / `1.26` / `1.28` |
+| Stepper motors | `X` / `Y` / `Z` / `E0` | On-board DRV8825 |
 
-## First start and calibration
-
-Follow [`docs/calibration.md`](docs/calibration.md): microstepping and steps/mm,
-motor current, X endstop offset, PID for the hotend and the bed, then extruder
-steps/mm and the Z offset for the first layer.
+If using 12 V fans on a 24 V PSU, power them via an LM2596 buck converter set to 12.0 V. Do not drive 12 V fans from a 24 V PWM output at 50 %.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `M105` replies only `ok` | The board did not read `config.txt` | File named `config.txt.txt`; card is GPT instead of **MBR**; not FAT32 |
-| A new FAT32 card is ignored | Partition table / size | Rebuild as **MBR + 2 GB + FAT32, 4 KB clusters** (`diskpart`, see `firmware/README.md`) |
-| PC cannot read the card, the board can | Dirty bit left by the USB mass-storage mode | `cat /sd/config.txt` over serial, or `chkdsk X: /f` |
-| `T:inf` / `B:inf` / `-14` | Thermistor open circuit or TH1/TH2 swapped | Reseat TH1 (bed) and TH2 (hotend) |
-| Temperature graph is blank | Monitoring not enabled | Tick **Monitor printer** in Pronterface |
-| `firmware.bin` is not renamed | Board did not flash | Check the card is MBR/FAT32 and the file is a real ~400 KB binary |
-| An axis runs backwards | Motor polarity | Flip the plug, or invert the `dir_pin` with `!` |
+| `M105` returns only `ok` | `config.txt` not loaded | Verify filename is not `config.txt.txt`; format SD as MBR + FAT32 (4 KB clusters) — see [`firmware/README.md`](firmware/README.md) |
+| `T:inf` / `B:inf` / `-14` | Open thermistor or swapped plugs | Reseat `TH1` (bed) and `TH2` (hotend) |
+| Endstop reads inverted | NO vs NC switch wiring | Test with `M119`; add or remove `!` on that pin in `config.txt` |
+| Axis moves backwards | Motor polarity | Flip 4-pin plug (power off) or toggle `!` on `dir_pin` |
+| Temperature overshoots | Uncalibrated PID | Run `M303 E0 S200 C8`, `M303 E1 S60 C8`, then `M500` |
+| Extruder clicks / jams | Heat creep or PTFE gap | Keep heatsink fan at 100 %; hot-tighten nozzle against flat-cut PTFE ([`docs/calibration.md`](docs/calibration.md)) |
+| Severe under-extrusion in Cura | Default 2.85 mm filament | Set filament diameter to 1.75 mm in machine settings |
+| Oval circles | Loose belt or pulley grub screw | Tighten GT2 belts and pulley grub screws on shaft flats |
+| Excessive stringing | Long Bowden PTFE retraction slack | Tune retraction/drying PLA; planned upgrade to Direct Drive |
 
-## Contributing
+## Next steps
 
-Issues and pull requests are welcome — especially measured corrections to the
-BOM, better print settings, and fixes for parts that are hard to print.
+- **Electronics enclosure:** Design a protective case for the MKS SBase V1.3 and 24 V PSU with active driver cooling.
+- **Direct Drive upgrade:** Replace the Bowden setup to reduce retraction slack and eliminate excessive stringing.
+- **X and Y belt tensioners:** Add screw-adjustable pulley tensioners on both axes for quick GT2 belt tuning.
 
 ## License
 
-Released under **Creative Commons Attribution-ShareAlike 4.0 International** —
-see [`LICENSE`](LICENSE). Use it, modify it, sell what you build; just credit
-this project and keep derivatives under the same license.
+Creative Commons Attribution-ShareAlike 4.0 International — see [`LICENSE`](LICENSE).

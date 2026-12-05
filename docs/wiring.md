@@ -1,124 +1,89 @@
 # Wiring — MKS SBase V1.3
 
-Every pin below is the one used by [`firmware/config.txt`](config.txt) and is
-silkscreened on the board. Pin numbers are Smoothieware / LPC1768 names
-(`P2.7` is written `2.7`).
+Pins below match [`firmware/config.txt`](../firmware/config.txt) and the board silkscreen (Smoothieware notation: `P2.7` is written `2.7`).
 
-> ⚠️ **Power off and unplug the PSU before touching any terminal.** The MKS
-> SBase V1.3 switches the **negative** side of the load (`low-side` MOSFET), so
-> loads share a common +V rail.
+**Safety:** Unplug the 24 V PSU before touching any wire or terminal. The MKS SBase V1.3 uses low-side MOSFETs (switches negative), so all heater and fan terminals share a live `+24 V` rail when powered.
 
----
+## Pinout layout
+
+![MKS SBase V1.3 Pinout](../images/mks-sbase-v1.3-pinout.jpg)
+
+## Pre-power checks (multimeter, power off)
+
+- **Hotend cartridge resistance:** 24 V 40 W measures ~14–15 Ω cold. (~3–4 Ω indicates a 12 V cartridge — do not run at 24 V.)
+- **Bed resistance:** 24 V 140 W measures ~4 Ω cold.
+- **Polarity:** Verify `+24 V` and `GND` on `POWER`. Reversed polarity destroys the board.
+- **Driver cooling:** Point a dedicated fan at the board; integrated DRV8825 drivers dissipate heat through the PCB.
 
 ## 1. Power
 
-| Terminal | Connect to | Notes |
+| Terminal | Connection | Notes |
 |---|---|---|
-| `POWER` + / − | 24 V PSU (main) | Main board supply. **Never reverse polarity.** |
-| `5V`/`VCC` | — | Not used when the PSU feeds the board. |
-| USB | Host PC for flashing / serial | Keep the USB/INT jumper in the correct position for the source you use. |
+| `POWER` + / − | 24 V PSU | Never reverse polarity |
+| `5V` / `VCC` | Unconnected | Not used with 24 V PSU |
+| USB | Host PC | Set USB/INT jumper to match power source |
 
-The board itself runs on 24 V. Any 12 V part (fans, for example) needs a
-separate step-down — see §6.
+## 2. Stepper motors (on-board DRV8825, 1/32 microstepping)
 
----
+| Axis | Connector | Step | Dir | Enable | Default current |
+|---|---|---|---|---|---|
+| X | `X` (M2) | `2.0` | `0.5!` | `0.4` | 0.6 A |
+| Y | `Y` (M3) | `2.1` | `0.11` | `0.10` | 0.6 A |
+| Z | `Z` (M4) | `2.2` | `0.20!` | `0.19` | 0.8 A |
+| E0 | `E0` (M1) | `2.3` | `0.22` | `0.21` | 0.9 A |
 
-## 2. Stepper motors (A4988-style / DRV8825 on-board drivers)
+- Never plug or unplug motors while powered.
+- To reverse an axis, flip the 4-pin plug (power off) or toggle `!` on its `dir_pin` in `config.txt`.
 
-| Axis | Connector | Step | Dir | Enable |
-|---|---|---|---|---|
-| X | `X` (M2) | 2.0 | 0.5 | 0.4 |
-| Y | `Y` (M3) | 2.1 | 0.11 | 0.10 |
-| Z | `Z` (M4) | 2.2 | 0.20 | 0.19 |
-| E0 | `E0` (M1) | 2.3 | 0.22 | 0.21 |
-
-- The 4-pin motor plugs are keyed; a NEMA 17 wired 1-2-3-4 goes in as-is. If an
-  axis runs backwards, flip the plug or invert the `dir_pin` with a `!`.
-- **Microstepping jumper:** the on-board drivers support **1/16 and 1/32**. The
-  shipped `config.txt` assumes **1/32**. Check the jumper on the board before
-  you calibrate — otherwise every steps/mm value is halved.
-
-Currents in `config.txt`: X/Y/Z = 0.6 A, extruder = 0.9 A.
-
----
-
-## 3. Thermistors
+## 3. Thermistors (100k NTC `EPCOS100K`, non-polarized)
 
 | Connector | Pin | Sensor |
 |---|---|---|
-| `TH1` | 0.23 | Heated bed |
-| `TH2` | 0.24 | Hotend |
-| `TH3` | 0.25 | free |
-| `TH4` | 0.26 | free |
+| `TH1` | `0.23` | Heated bed |
+| `TH2` | `0.24` | Hotend |
+| `TH3` / `TH4` | `0.25` / `0.26` | Unused |
 
-Both thermistors in this build are **100 k NTC (`EPCOS100K`)**, the standard
-Ender-3 type.
+## 4. Heaters and fans (green screw terminals)
 
-The board needs its 3.3 V rail alive to read thermistors — if the USB/INT
-jumper is in the wrong position the board will not even talk over serial.
+| Terminal | Pin | Load | Polarity |
+|---|---|---|---|
+| `H-BED` / `BED` | `2.5` | Heated bed (180 × 180 mm, 24 V) | None (unless bed has LED) |
+| `Heater1` / `E0` | `2.7` | Hotend heater (24 V 40 W) | None |
+| `Heater2` / `E1` | `2.6` | Optional controlled heatsink fan | Red `+`, Black `−` |
+| `FAN` | `2.4` | Part cooling fan (PWM) | Red `+`, Black `−` |
 
----
-
-## 4. Heaters (green screw terminals)
-
-| Terminal | Pin | Load |
-|---|---|---|
-| `H-BED` | 2.5 | Heated bed, 180 × 180 mm, 24 V |
-| `Heater1` / `E0` | 2.7 | Hotend heater cartridge |
-| `Heater2` / `E1` | 2.6 | free (optional hotend heatsink fan) |
-| `FAN` | 2.4 | Part cooling fan |
-
-Heater cartridges and bed resistors have **no polarity**; respect `+`/`−` only
-if the part has an LED or a marked terminal. Fans **do** have polarity — red to
-`+`, black to `−`.
-
----
+Wire the hotend heatsink fan directly to 24 V PSU (or 12 V buck output) so it runs at 100 % whenever powered on.
 
 ## 5. Endstops
 
-| Connector | Pin | Signal |
-|---|---|---|
-| `X-` | 1.24 | X min ← used |
-| `X+` | 1.25 | X max |
-| `Y-` | 1.26 | Y min |
-| `Y+` | 1.27 | Y max |
-| `Z-` | 1.28 | Z min |
-| `Z+` | 1.29 | Z max |
+| Connector | Pin | Axis | `config.txt` |
+|---|---|---|---|
+| `X-` | `1.24` | X min | `alpha_min_endstop 1.24^!` |
+| `Y-` | `1.26` | Y min | `beta_min_endstop 1.26^!` |
+| `Z-` | `1.28` | Z min | `gamma_min_endstop 1.28^!` |
+| `X+` / `Y+` / `Z+` | `1.25` / `1.27` / `1.29` | Unused | `nc` |
 
-- `^` in `config.txt` enables the internal pull-up; append `!` to invert it.
-- Mechanical switch, **normally open to GND**: pin `1.24^` (as shipped).
-- Mechanical switch, **normally closed to GND**: pin `1.24^!`.
-- Test before moving: send **`M119`** with the switch released, then pressed.
-  Released must read `min_x:0`, pressed `min_x:1`.
-- The `J4` jumper selects **3V3** or **5V** for the endstop connectors. Use
-  `3V3` with the internal pull-up.
+- Wire 2-pin mechanical switches to **`S` (Signal)** and **`GND` (`−`)** only. Never wire a switch across `+V` and `GND`.
+- Set jumper `J4` to `3V3`.
+- Test with `M119` before homing: released = `0`, pressed = `1`. Toggle `!` on the pin if inverted.
 
-The X switch is mounted 10 mm to the left of the bed, which is why
-`alpha_min = -10` in `config.txt`.
+## 6. 12 V fans on a 24 V PSU
 
----
+Do not run a 12 V fan on a 24 V PWM output at 50 %; 24 V pulses destroy the fan driver IC. Use an LM2596 buck converter:
 
-## 6. 12 V fans on a 24 V supply
+```text
+  24V PSU (+) ---> LM2596 IN+ | OUT+ (+12V) ---> Heatsink Fan (+) & Part Fan (+)
+  24V PSU (-) ---> LM2596 IN- | OUT- (GND)  ---> Heatsink Fan (-)
+                                                 Part Fan (-) ---> MKS FAN (-) [Pin 2.4]
+```
 
-**Do not** run a 12 V fan from a PWM output at 50 % and call it 12 V — the fan
-still sees 24 V pulses and its internal driver will die. Use a step-down
-converter (LM2596 or similar), set it to 12 V with a multimeter *before*
-connecting the fan:
+1. Connect buck `IN+` / `IN−` to the 24 V PSU.
+2. Adjust the potentiometer while measuring with a multimeter until `OUT` = **12.0 V** before connecting any fan.
+3. Common ground allows normal 0–100 % PWM control on the part cooling fan at 12 V.
 
-- **Heatsink fan (always on):** buck input from the 24 V PSU, fan on the buck's
-  12 V output.
-- **Part cooling fan (PWM controlled):** buck input from the 24 V PSU, fan `+`
-  on the buck's 12 V output, fan `−` on the `FAN` terminal. Because the board
-  switches the low side, the fan runs on a real 12 V and still responds to
-  0–100 % from the slicer.
+## 7. Host serial
 
----
+- Baud rate: `115200`
+- Host software: Pronterface or OctoPrint. (Cura's USB plugin is unreliable with Smoothieware; slice to `.gcode` and print via Pronterface or `play /sd/file.gcode`.)
 
-## 7. Communication
-
-| Setting | Value |
-|---|---|
-| Baud rate | 115200 |
-| Host software | Pronterface / OctoPrint / `screen` |
-
-`uart0.baud_rate 115200` and `second_usb_serial_enable false` in `config.txt`.
+Next: [`firmware/README.md`](../firmware/README.md).
